@@ -1,0 +1,6 @@
+{
+  "name": "T Mukherjee Creation",
+  "description": "Government of India MSME Registered Micro Enterprise in Kolkata specialising in AI-Powered Educational Solutions and Digital Publishing for India.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
