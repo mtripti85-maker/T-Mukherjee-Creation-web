@@ -14,7 +14,7 @@ async function startServer() {
     res.json({ status: "ok", company: "T Mukherjee Creation", msme: "GOI Registered Micro Enterprise" });
   });
 
-  // Easy English BANI AI Chat Endpoint
+  // English Coach BANI AI Chat Endpoint
   app.post("/api/bani/chat", async (req, res) => {
     try {
       const { message, nativeLanguage = "Bengali", scenario = "General Practice", userLevel = "Beginner" } = req.body;

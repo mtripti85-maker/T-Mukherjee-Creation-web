@@ -187,7 +187,7 @@ export const BaniShowcase: React.FC = () => {
             <span>FLAGSHIP AI SPOKEN TUTOR</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
-            Easy English BANI <span className="bg-gradient-to-r from-emerald-700 via-teal-700 to-violet-700 bg-clip-text text-transparent">(AI COACH)</span>
+            English Coach BANI AI <span className="bg-gradient-to-r from-emerald-700 via-teal-700 to-violet-700 bg-clip-text text-transparent">(AI COACH)</span>
           </h2>
           <p className="text-sm sm:text-base text-slate-600 font-medium">
             Engineered by T Mukherjee Creation to give Indian learners real-time spoken confidence, zero-lag voice simulation, and regional language support.
@@ -279,7 +279,7 @@ export const BaniShowcase: React.FC = () => {
                 <div className="flex items-center justify-between pt-1">
                   <div>
                     <h3 className="text-base font-black text-slate-900 tracking-tight">
-                      Easy English BANI Dashboard
+                      English Coach BANI AI Dashboard
                     </h3>
                     <p className="text-[11px] text-slate-500 font-semibold">
                       Your Personal English Speaking Coach
@@ -336,7 +336,7 @@ export const BaniShowcase: React.FC = () => {
                       </div>
                       <div>
                         <div className="text-[10px] font-black uppercase tracking-wider text-slate-800">
-                          EASY ENGLISH BANI SPEAKING SPEED
+                          ENGLISH COACH BANI AI SPEAKING SPEED
                         </div>
                         <p className="text-[10px] text-slate-500 font-medium">
                           ⚡ Turbo Engine: INSTANT responses, 0ms lag!
@@ -445,7 +445,7 @@ export const BaniShowcase: React.FC = () => {
                     <div>
                       <h4 className="text-sm font-extrabold text-white">Tour 41 AI Scenario Masterpieces</h4>
                       <p className="text-[10px] text-slate-300 mt-0.5 leading-tight">
-                        Explore all 41 illustrated speaking situations. Tap to hear Easy English BANI's multi-sensory audio tour & launch immediate practice!
+                        Explore all 41 illustrated speaking situations. Tap to hear English Coach BANI AI's multi-sensory audio tour & launch immediate practice!
                       </p>
                     </div>
 

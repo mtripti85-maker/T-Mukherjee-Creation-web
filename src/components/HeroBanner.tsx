@@ -55,7 +55,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <div className="grid sm:grid-cols-2 gap-3 pt-2 text-sm text-slate-700">
               <div className="flex items-center gap-2 bg-emerald-50/80 p-3 rounded-xl border border-emerald-200 shadow-sm">
                 <Sparkles className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span className="font-semibold">Flagship Tutor: <strong className="text-emerald-900">Easy English BANI</strong></span>
+                <span className="font-semibold">Flagship Tutor: <strong className="text-emerald-900">English Coach BANI AI</strong></span>
               </div>
               <div className="flex items-center gap-2 bg-violet-50/80 p-3 rounded-xl border border-violet-200 shadow-sm">
                 <Languages className="w-4 h-4 text-violet-700 shrink-0" />
@@ -70,7 +70,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 className="bg-gradient-to-r from-emerald-700 via-teal-700 to-violet-800 hover:from-emerald-800 hover:to-violet-900 text-white font-bold px-6 py-3.5 rounded-2xl shadow-lg shadow-emerald-700/20 flex items-center gap-3 transition-all hover:scale-[1.02] active:scale-[0.98] group"
               >
                 <Sparkles className="w-5 h-5 text-amber-300" />
-                <span>Try Easy English BANI AI</span>
+                <span>Try English Coach BANI AI</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
 
@@ -93,7 +93,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </div>
           </div>
 
-          {/* Right Column - Floating Live Status Card showcasing Easy English BANI */}
+          {/* Right Column - Floating Live Status Card showcasing English Coach BANI AI */}
           <div className="lg:col-span-5 relative">
             <div className="relative mx-auto max-w-md bg-white border-2 border-emerald-200/80 p-6 rounded-3xl shadow-xl space-y-5">
               
@@ -118,7 +118,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-emerald-600 shadow-md bg-emerald-50">
                     <img
                       src={BANI_AVATAR}
-                      alt="Easy English BANI 3D Avatar"
+                      alt="English Coach BANI AI 3D Avatar"
                       className="w-full h-full object-cover"
                       referrerPolicy="no-referrer"
                     />
@@ -130,7 +130,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
                 <div>
                   <h3 className="text-xl font-extrabold text-slate-900 flex items-center gap-1.5">
-                    <span>Easy English BANI</span>
+                    <span>English Coach BANI AI</span>
                     <Sparkles className="w-4 h-4 text-violet-600" />
                   </h3>
                   <p className="text-xs text-slate-600 font-semibold mt-0.5">Your Personal Spoken English Coach</p>

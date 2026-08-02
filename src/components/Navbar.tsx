@@ -24,7 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { name: "Home", href: "#home" },
     { name: "About Us", href: "#about" },
     { name: "Services", href: "#services" },
-    { name: "Easy English BANI", href: "#bani-flagship", highlight: true },
+    { name: "English Coach BANI AI", href: "#bani-flagship", highlight: true },
     { name: "Why Choose Us", href: "#why-us" },
     { name: "Digital Publishing", href: "#publishing" },
     { name: "Contact", href: "#contact" },
@@ -104,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="bg-gradient-to-r from-emerald-700 via-teal-700 to-violet-800 hover:from-emerald-800 hover:to-violet-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
           >
             <Sparkles className="w-4 h-4 text-amber-300" />
-            <span>Try Easy English BANI</span>
+            <span>Try English Coach BANI AI</span>
           </button>
         </div>
 
@@ -154,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               className="w-full bg-gradient-to-r from-emerald-700 to-violet-800 hover:from-emerald-800 hover:to-violet-900 text-white font-bold py-2.5 rounded-xl shadow flex items-center justify-center gap-2 text-sm"
             >
-              <Sparkles className="w-4 h-4 text-amber-300" /> Try Easy English BANI AI
+              <Sparkles className="w-4 h-4 text-amber-300" /> Try English Coach BANI AI
             </button>
           </div>
         </div>

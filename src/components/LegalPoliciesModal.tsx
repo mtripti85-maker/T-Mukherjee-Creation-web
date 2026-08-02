@@ -101,7 +101,7 @@ export const LegalPoliciesModal: React.FC<LegalPoliciesModalProps> = ({
                 <div>
                   <h3 className="font-extrabold text-sm text-emerald-900">TERMS AND CONDITIONS</h3>
                   <p className="text-xs text-emerald-800 font-medium pt-0.5">
-                    Easy English BANI — AI-Powered English Learning Application • Effective Date: July 2026
+                    English Coach BANI AI — AI-Powered English Learning Application • Effective Date: July 2026
                   </p>
                 </div>
               </div>
@@ -110,17 +110,17 @@ export const LegalPoliciesModal: React.FC<LegalPoliciesModalProps> = ({
                 <section className="space-y-1.5">
                   <h4 className="font-extrabold text-slate-900 text-sm">1. Entity & Acceptance of Terms</h4>
                   <p>
-                    These Terms and Conditions govern your access to and use of <strong>Easy English BANI</strong>, an AI-powered spoken English learning application developed and operated by <strong>T Mukherjee Creation</strong>, a registered Micro Enterprise based in Kolkata, West Bengal, India.
+                    These Terms and Conditions govern your access to and use of <strong>English Coach BANI AI</strong>, an AI-powered spoken English learning application developed and operated by <strong>T Mukherjee Creation</strong>, a registered Micro Enterprise based in Kolkata, West Bengal, India.
                   </p>
                   <p>
-                    By downloading, installing, accessing, or using Easy English BANI, you agree to be bound by these Terms and Conditions and our Privacy Policy. If you do not agree to these terms, please do not use the Application.
+                    By downloading, installing, accessing, or using English Coach BANI AI, you agree to be bound by these Terms and Conditions and our Privacy Policy. If you do not agree to these terms, please do not use the Application.
                   </p>
                 </section>
 
                 <section className="space-y-1.5">
-                  <h4 className="font-extrabold text-slate-900 text-sm">2. About T Mukherjee Creation & Easy English BANI</h4>
+                  <h4 className="font-extrabold text-slate-900 text-sm">2. About T Mukherjee Creation & English Coach BANI AI</h4>
                   <p>
-                    T Mukherjee Creation specializes in educational technology software and digital educational publishing. Easy English BANI is an interactive AI-powered spoken English tutor designed to simulate real-life practice scenarios (job interviews, daily conversations, workplace discussions) with instant pronunciation, grammar, and fluency feedback.
+                    T Mukherjee Creation specializes in educational technology software and digital educational publishing. English Coach BANI AI is an interactive AI-powered spoken English tutor designed to simulate real-life practice scenarios (job interviews, daily conversations, workplace discussions) with instant pronunciation, grammar, and fluency feedback.
                   </p>
                 </section>
 
@@ -137,7 +137,7 @@ export const LegalPoliciesModal: React.FC<LegalPoliciesModalProps> = ({
                     Users agree not to:
                   </p>
                   <ul className="list-disc pl-5 space-y-1 text-slate-600">
-                    <li>Reverse engineer, decompile, or attempt to extract source code from Easy English BANI.</li>
+                    <li>Reverse engineer, decompile, or attempt to extract source code from English Coach BANI AI.</li>
                     <li>Use the AI conversation engine for transmitting abusive, defamatory, or unlawful content.</li>
                     <li>Circumvent subscription payments or attempt unauthorized access to premium scenarios.</li>
                     <li>Share individual login accounts across multiple unauthorized users.</li>
@@ -147,7 +147,7 @@ export const LegalPoliciesModal: React.FC<LegalPoliciesModalProps> = ({
                 <section className="space-y-1.5">
                   <h4 className="font-extrabold text-slate-900 text-sm">5. AI Features & Accuracy Disclaimer</h4>
                   <p>
-                    Easy English BANI uses Google Gemini AI API for conversation generation and language feedback. While BANI is trained for high pedagogical accuracy, AI responses are intended as educational learning aids and not official certification or error-free guarantees.
+                    English Coach BANI AI uses Google Gemini AI API for conversation generation and language feedback. While BANI is trained for high pedagogical accuracy, AI responses are intended as educational learning aids and not official certification or error-free guarantees.
                   </p>
                 </section>
 
@@ -235,7 +235,7 @@ export const LegalPoliciesModal: React.FC<LegalPoliciesModalProps> = ({
                 <section className="space-y-1.5">
                   <h4 className="font-extrabold text-slate-900 text-sm">1. General Refund Policy</h4>
                   <p>
-                    Due to the immediate digital activation of Easy English BANI AI features, subscription fees are generally non-refundable once activated. However, we review refund requests submitted within <strong>24 hours</strong> of transaction on a case-by-case basis.
+                    Due to the immediate digital activation of English Coach BANI AI features, subscription fees are generally non-refundable once activated. However, we review refund requests submitted within <strong>24 hours</strong> of transaction on a case-by-case basis.
                   </p>
                 </section>
 
@@ -276,7 +276,7 @@ export const LegalPoliciesModal: React.FC<LegalPoliciesModalProps> = ({
                   <span className="bg-amber-400 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-md uppercase tracking-wider">
                     Official Pricing Structure
                   </span>
-                  <h3 className="text-lg font-black text-white pt-1">Easy English BANI Subscription Plans</h3>
+                  <h3 className="text-lg font-black text-white pt-1">English Coach BANI AI Subscription Plans</h3>
                   <p className="text-xs text-emerald-200">Affordable AI Spoken English Tutoring for Every Indian Learner</p>
                 </div>
                 <CreditCard className="w-10 h-10 text-emerald-300 shrink-0" />

@@ -235,7 +235,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
                       className="w-full bg-slate-50 text-slate-900 px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none font-medium"
                     >
                       <option value="General Inquiry & Contact Details Request">General Inquiry & Contact Request</option>
-                      <option value="Easy English BANI App">Easy English BANI AI App</option>
+                      <option value="English Coach BANI AI App">English Coach BANI AI App</option>
                       <option value="Digital Publishing & Ebooks">Digital Publishing & Ebooks</option>
                       <option value="Institutional Partnership">Institutional Partnership</option>
                       <option value="MSME Verification">MSME Verification Request</option>

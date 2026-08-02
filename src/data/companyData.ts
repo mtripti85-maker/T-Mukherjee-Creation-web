@@ -9,7 +9,7 @@ export const COMPANY_DETAILS = {
   addressFull: "Kolkata, West Bengal – 700033, India",
   destinationEmail: "mtripti85@gmail.com",
   aboutSummary: `Welcome to T Mukherjee Creation, specializing in innovative educational technology, AI spoken English tutors, and digital publishing services in Kolkata, West Bengal.`,
-  aboutFull: `T Mukherjee Creation is dedicated to democratizing English language education across India through cutting-edge AI-powered solutions and accessible digital learning content. Our mission is to bridge native Indian languages with fluent global English communication through personalized, interactive AI spoken tutors like Easy English BANI.`,
+  aboutFull: `T Mukherjee Creation is dedicated to democratizing English language education across India through cutting-edge AI-powered solutions and accessible digital learning content. Our mission is to bridge native Indian languages with fluent global English communication through personalized, interactive AI spoken tutors like English Coach BANI AI.`,
 };
 
 export const MSME_CREDENTIALS: MSMEInfo = {
@@ -31,10 +31,10 @@ export const SERVICES_LIST: ServiceItem[] = [
     id: "ai-english-apps",
     title: "AI Powered English Learning Apps",
     shortDesc: "Develop intelligent spoken English applications powered by AI that help Indian learners improve fluency, pronunciation, grammar, and conversational confidence.",
-    fullDesc: "Our flagship AI tutor, Easy English BANI, offers real-time spoken conversation simulation, instant voice pronunciation evaluation, and personalized daily fluency goals tuned specifically for Indian accent patterns and native language speakers.",
+    fullDesc: "Our flagship AI tutor, English Coach BANI AI, offers real-time spoken conversation simulation, instant voice pronunciation evaluation, and personalized daily fluency goals tuned specifically for Indian accent patterns and native language speakers.",
     iconName: "Sparkles",
     badge: "Flagship Innovation",
-    highlightApp: "Easy English BANI",
+    highlightApp: "English Coach BANI AI",
     features: [
       "Real-time instant spoken conversation simulation",
       "AI pronunciation advice & fluency scoring",
@@ -218,7 +218,7 @@ export const BANI_FEATURED_SCENARIOS: BaniScenario[] = [
 export const EBOOKS_CATALOG: EbookItem[] = [
   {
     id: "eb1",
-    title: "Master Spoken English with Easy English BANI",
+    title: "Master Spoken English with English Coach BANI AI",
     subtitle: "A Complete Guide for Indian Learners from Beginner to Fluent Speaker",
     author: "T Mukherjee Creation Editorial Team",
     category: "Spoken English & AI Tutors",
@@ -259,8 +259,8 @@ export const EBOOKS_CATALOG: EbookItem[] = [
 
 export const FAQS_LIST = [
   {
-    question: "What makes Easy English BANI different from traditional English coaching?",
-    answer: "Easy English BANI is an AI-powered spoken tutor available 24/7. It provides zero-latency voice interaction, real-time grammar polish, accent-neutral pronunciation advice, and a specialized Language Bridge for Bengali, Hindi, Tamil, and Telugu speakers."
+    question: "What makes English Coach BANI AI different from traditional English coaching?",
+    answer: "English Coach BANI AI is an AI-powered spoken tutor available 24/7. It provides zero-latency voice interaction, real-time grammar polish, accent-neutral pronunciation advice, and a specialized Language Bridge for Bengali, Hindi, Tamil, and Telugu speakers."
   },
   {
     question: "Where is T Mukherjee Creation located?",
