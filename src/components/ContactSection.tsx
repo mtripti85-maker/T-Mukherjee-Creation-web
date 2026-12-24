@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { COMPANY_DETAILS, FAQS_LIST, submitContactInquiry } from "../data/companyData";
 import { MapPin, Mail, Phone, Send, CheckCircle2, Building, MessageSquare, ChevronDown, ChevronUp, ShieldCheck, Lock, User, PhoneCall } from "lucide-react";
 
@@ -16,14 +16,30 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
     message: ""
   });
 
-  const [formStatus, setFormStatus] = useState<{ success?: boolean; message?: string; refId?: string; mailtoUrl?: string } | null>(null);
+  const [formStatus, setFormStatus] = useState<{
+    success?: boolean;
+    message?: string;
+    refId?: string;
+    mailtoUrl?: string;
+    confirmationEmailSent?: boolean;
+    submittedEmail?: string;
+  } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const statusCardRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollToStatus = () => {
+    setTimeout(() => {
+      statusCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 50);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     setFormStatus(null);
+    const submittedName = formData.name;
+    const submittedEmail = formData.email;
 
     try {
       const result = await submitContactInquiry(formData);
@@ -33,13 +49,16 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
           message: result.message,
           mailtoUrl: result.mailtoUrl
         });
+        scrollToStatus();
         return;
       }
 
       setFormStatus({
         success: true,
-        message: `Thank you, ${formData.name}! Your request has been submitted successfully.`,
-        refId: result.referenceId
+        message: `Thank you, ${submittedName}! Your request has been submitted successfully to our team.`,
+        refId: result.referenceId,
+        confirmationEmailSent: result.confirmationEmailSent,
+        submittedEmail,
       });
       setFormData({
         name: "",
@@ -49,6 +68,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
         subject: "General Inquiry & Contact Details Request",
         message: ""
       });
+      scrollToStatus();
     } finally {
       setIsSubmitting(false);
     }
@@ -174,20 +194,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
                 </p>
               </div>
 
-              {formStatus && (
-                formStatus.success ? (
-                  <div className="bg-emerald-50 border border-emerald-300 p-4 rounded-2xl text-xs text-emerald-900 space-y-1 animate-fade-in shadow-xs">
-                    <div className="font-bold text-emerald-800 flex items-center gap-1.5 text-sm">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-700" /> Request Submitted Successfully!
-                    </div>
-                    <p className="font-medium">{formStatus.message}</p>
-                    {formStatus.refId && (
-                      <p className="text-[11px] font-mono text-emerald-800 pt-1 font-bold">
-                        Reference ID: {formStatus.refId}
-                      </p>
-                    )}
-                  </div>
-                ) : (
+              <div ref={statusCardRef}>
+                {formStatus && !formStatus.success && (
                   <div className="bg-amber-50 border border-amber-300 p-4 rounded-2xl text-xs text-amber-950 space-y-3 animate-fade-in shadow-xs">
                     <p className="font-semibold">{formStatus.message}</p>
                     {formStatus.mailtoUrl && (
@@ -200,9 +208,44 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
                       </a>
                     )}
                   </div>
-                )
-              )}
+                )}
+              </div>
 
+              {formStatus?.success ? (
+                <div className="bg-emerald-50 border-2 border-emerald-300 p-7 sm:p-8 rounded-2xl text-center space-y-4 animate-fade-in shadow-sm">
+                  <div className="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-md">
+                    <CheckCircle2 className="w-8 h-8" />
+                  </div>
+                  <h4 className="text-2xl font-extrabold text-emerald-900">
+                    Request Submitted Successfully!
+                  </h4>
+                  <p className="text-sm text-slate-700 font-medium max-w-md mx-auto leading-relaxed">
+                    {formStatus.message}
+                  </p>
+                  {formStatus.confirmationEmailSent && formStatus.submittedEmail && (
+                    <p className="text-xs text-emerald-800 font-semibold">
+                      A confirmation email has been sent to <span className="underline">{formStatus.submittedEmail}</span>.
+                    </p>
+                  )}
+                  {formStatus.refId && (
+                    <div className="inline-block bg-white border border-emerald-300 rounded-xl px-4 py-2 text-xs font-mono font-bold text-emerald-800">
+                      Reference ID: {formStatus.refId}
+                    </div>
+                  )}
+                  <p className="text-xs text-slate-500">
+                    Our representative in Kolkata will reach out to you via phone or email shortly.
+                  </p>
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setFormStatus(null)}
+                      className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-xl shadow transition-colors"
+                    >
+                      Submit Another Inquiry
+                    </button>
+                  </div>
+                </div>
+              ) : (
               <form onSubmit={handleSubmit} className="space-y-4 text-xs sm:text-sm">
                 
                 {/* Full Name */}
@@ -301,6 +344,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
                   <span>{isSubmitting ? "Submitting Request..." : "Submit Information"}</span>
                 </button>
               </form>
+              )}
 
             </div>
           </div>

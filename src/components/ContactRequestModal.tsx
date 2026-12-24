@@ -26,6 +26,7 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
   const [refId, setRefId] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [mailtoUrl, setMailtoUrl] = useState<string | null>(null);
+  const [confirmationEmailSent, setConfirmationEmailSent] = useState(false);
 
   if (!isOpen) return null;
 
@@ -43,7 +44,8 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
         return;
       }
 
-      setRefId(result.referenceId);
+      setRefId(result.referenceId || "");
+      setConfirmationEmailSent(Boolean(result.confirmationEmailSent));
       setSubmitted(true);
     } finally {
       setIsSubmitting(false);
@@ -54,6 +56,7 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
     setSubmitted(false);
     setErrorMsg(null);
     setMailtoUrl(null);
+    setConfirmationEmailSent(false);
     setFormData({
       name: "",
       phone: "",
@@ -99,6 +102,11 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Thank you, <strong className="text-emerald-900">{formData.name}</strong>! Your contact details request has been securely processed and sent to our corporate team.
               </p>
+              {confirmationEmailSent && formData.email && (
+                <p className="text-xs text-emerald-800 font-semibold">
+                  A confirmation email has been sent to <span className="underline">{formData.email}</span>.
+                </p>
+              )}
               <div className="pt-2 text-xs font-mono text-emerald-700 font-bold bg-white p-2.5 rounded-xl border border-emerald-200 inline-block">
                 Reference ID: {refId}
               </div>

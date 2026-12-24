@@ -52,6 +52,7 @@ export interface ContactSubmissionResult {
   referenceId?: string;
   message?: string;
   mailtoUrl?: string;
+  confirmationEmailSent?: boolean;
 }
 
 function createReferenceId(): string {
@@ -74,7 +75,11 @@ export async function submitContactInquiry(payload: ContactSubmissionPayload): P
 
     const data = await response.json().catch(() => ({}));
     if (response.ok) {
-      return { ok: true, referenceId: data.referenceId || createReferenceId() };
+      return {
+        ok: true,
+        referenceId: data.referenceId || createReferenceId(),
+        confirmationEmailSent: Boolean(data.confirmationEmailSent),
+      };
     }
 
     // Preserve validation and rate-limit responses instead of bypassing them

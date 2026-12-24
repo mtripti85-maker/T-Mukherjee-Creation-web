@@ -263,6 +263,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       ? configuredRecipient
       : "tmukherjeecreation@gmail.com";
 
+  let confirmationEmailSent = false;
   try {
     const { senderAddress, transporter } = mailConfig;
     const safeTextLines = [
@@ -299,6 +300,49 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       text: safeTextLines,
       html: safeHtml,
     });
+
+    try {
+      const confirmText = [
+        `Hello ${name},`,
+        "",
+        "Thank you for contacting T Mukherjee Creation! We have received your inquiry successfully.",
+        `Reference ID: ${referenceId}`,
+        `Subject: ${subject}`,
+        "",
+        "Our representative in Kolkata will review your message and get back to you shortly.",
+        "",
+        "Warm regards,",
+        "T Mukherjee Creation",
+      ].join("\n");
+
+      const confirmHtml = `
+        <div style="font-family: Arial, sans-serif; color: #1e293b; line-height: 1.6; max-width: 560px;">
+          <h2 style="margin: 0 0 12px; color: #047857;">Thank You for Reaching Out!</h2>
+          <p>Hello <strong>${escapeHtml(name)}</strong>,</p>
+          <p>We have received your inquiry at <strong>T Mukherjee Creation</strong>. Our representative in Kolkata will review your request and contact you shortly.</p>
+          <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 12px 16px; margin: 16px 0;">
+            <p style="margin: 0;"><strong>Reference ID:</strong> ${escapeHtml(referenceId)}</p>
+            <p style="margin: 4px 0 0;"><strong>Subject:</strong> ${escapeHtml(subject)}</p>
+          </div>
+          <p style="color: #64748b; font-size: 13px; margin-top: 20px;">Warm regards,<br/><strong>T Mukherjee Creation</strong><br/>Kolkata, West Bengal – 700033</p>
+        </div>
+      `;
+
+      await transporter.sendMail({
+        from: `"T Mukherjee Creation" <${senderAddress}>`,
+        to: email,
+        subject: `Confirmation: We received your inquiry (${referenceId})`,
+        text: confirmText,
+        html: confirmHtml,
+      });
+      confirmationEmailSent = true;
+    } catch (confirmErr: unknown) {
+      const cErr = confirmErr as { code?: string; responseCode?: number };
+      console.error("[CONTACT_INQUIRY] Confirmation email failed:", {
+        code: cErr?.code || "UNKNOWN",
+        responseCode: cErr?.responseCode ?? null,
+      });
+    }
   } catch (err: unknown) {
     const mailErr = err as { code?: string; responseCode?: number; command?: string };
     console.error("[CONTACT_INQUIRY] Email delivery failed:", {
@@ -317,6 +361,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     hasOrganization: Boolean(organization),
     messageLength: message.length,
     emailDelivered: true,
+    confirmationEmailSent,
     receivedAt: new Date().toISOString(),
   });
 
@@ -324,5 +369,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     success: true,
     message: "Thank you! Your contact information request has been submitted successfully.",
     referenceId,
+    confirmationEmailSent,
   });
 }
