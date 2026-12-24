@@ -32,11 +32,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
         body: JSON.stringify(formData)
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         setFormStatus({
           success: false,
-          message: data.error || "Please check your details and try again."
+          message: data.error || "Unable to submit your request right now. Please try again shortly."
         });
         return;
       }

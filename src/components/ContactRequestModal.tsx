@@ -39,9 +39,9 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
         body: JSON.stringify(formData)
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMsg(data.error || "Please check your details and try again.");
+        setErrorMsg(data.error || "Unable to submit your request right now. Please try again shortly.");
         return;
       }
 
