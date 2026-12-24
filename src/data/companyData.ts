@@ -38,6 +38,107 @@ export function buildContactMailtoUrl(payload: {
   return `mailto:${COMPANY_DETAILS.destinationEmail}?${params.toString().replace(/\+/g, "%20")}`;
 }
 
+export interface ContactSubmissionPayload {
+  name: string;
+  phone: string;
+  email: string;
+  subject?: string;
+  organization?: string;
+  message?: string;
+}
+
+export interface ContactSubmissionResult {
+  ok: boolean;
+  referenceId?: string;
+  message?: string;
+  mailtoUrl?: string;
+}
+
+function createReferenceId(): string {
+  const bytes = new Uint8Array(4);
+  crypto.getRandomValues(bytes);
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+  return `TMC-${hex}`;
+}
+
+export async function submitContactInquiry(payload: ContactSubmissionPayload): Promise<ContactSubmissionResult> {
+  const cleanSubject = (payload.subject || "Website Inquiry").replace(/[\r\n]+/g, " ").trim().slice(0, 150);
+
+  // 1. Primary path: server-side SMTP route (works in AI Studio and on Vercel when SMTP env vars are set)
+  try {
+    const response = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) {
+      return { ok: true, referenceId: data.referenceId || createReferenceId() };
+    }
+
+    // Preserve validation and rate-limit responses instead of bypassing them
+    if (response.status >= 400 && response.status < 500 && response.status !== 404) {
+      return {
+        ok: false,
+        message: data.error || "Please check your details and try again.",
+      };
+    }
+  } catch (err) {
+    console.warn("Primary /api/contact unavailable, trying direct delivery:", err);
+  }
+
+  // 2. Direct zero-secret fallback for static/Vercel deployments without SMTP env vars
+  const fallbackRefId = createReferenceId();
+  try {
+    const fsResponse = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(COMPANY_DETAILS.destinationEmail)}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        _subject: `[Website Inquiry ${fallbackRefId}] ${cleanSubject}`,
+        _replyto: payload.email.trim(),
+        _template: "table",
+        _captcha: "false",
+        _honey: "",
+        "Reference ID": fallbackRefId,
+        Name: payload.name.trim(),
+        Phone: payload.phone.trim(),
+        Email: payload.email.trim(),
+        ...(payload.organization?.trim() ? { Organization: payload.organization.trim() } : {}),
+        Subject: cleanSubject,
+        Message: payload.message?.trim() || "(No additional message provided)",
+      }),
+    });
+
+    const fsData = await fsResponse.json().catch(() => ({}));
+    const isSuccess = fsResponse.ok && (fsData.success === true || fsData.success === "true");
+    if (isSuccess) {
+      return { ok: true, referenceId: fallbackRefId };
+    }
+
+    const msg = typeof fsData.message === "string" ? fsData.message : "";
+    if (/activat/i.test(msg)) {
+      return {
+        ok: false,
+        message: "A one-time activation email has been sent to activate direct web delivery. Meanwhile, click below to send your inquiry right away via your email app.",
+        mailtoUrl: buildContactMailtoUrl(payload),
+      };
+    }
+  } catch (err) {
+    console.warn("Direct FormSubmit fallback failed:", err);
+  }
+
+  // 3. Final safety net: pre-filled mailto link so inquiries are never lost
+  return {
+    ok: false,
+    message: "Direct sending is temporarily unavailable. Click below to send your completed inquiry directly via your email app.",
+    mailtoUrl: buildContactMailtoUrl(payload),
+  };
+}
+
 export const MSME_CREDENTIALS: MSMEInfo = {
   companyName: "T Mukherjee Creation",
   enterpriseType: "Micro Enterprise",

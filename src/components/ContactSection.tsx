@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { COMPANY_DETAILS, FAQS_LIST, buildContactMailtoUrl } from "../data/companyData";
+import { COMPANY_DETAILS, FAQS_LIST, submitContactInquiry } from "../data/companyData";
 import { MapPin, Mail, Phone, Send, CheckCircle2, Building, MessageSquare, ChevronDown, ChevronUp, ShieldCheck, Lock, User, PhoneCall } from "lucide-react";
 
 interface ContactSectionProps {
@@ -26,25 +26,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
     setFormStatus(null);
 
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData)
-      });
-
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        if (response.status >= 500 || response.status === 404) {
-          setFormStatus({
-            success: false,
-            message: "Direct server sending is currently unavailable. Click below to send your completed inquiry directly via your email app.",
-            mailtoUrl: buildContactMailtoUrl(formData)
-          });
-          return;
-        }
+      const result = await submitContactInquiry(formData);
+      if (!result.ok) {
         setFormStatus({
           success: false,
-          message: data.error || "Please check your details and try again."
+          message: result.message,
+          mailtoUrl: result.mailtoUrl
         });
         return;
       }
@@ -52,7 +39,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
       setFormStatus({
         success: true,
         message: `Thank you, ${formData.name}! Your request has been submitted successfully.`,
-        refId: data.referenceId
+        refId: result.referenceId
       });
       setFormData({
         name: "",
@@ -61,13 +48,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
         organization: "",
         subject: "General Inquiry & Contact Details Request",
         message: ""
-      });
-    } catch (error) {
-      console.error("Contact form error:", error);
-      setFormStatus({
-        success: false,
-        message: "Direct server sending is currently unavailable. Click below to send your completed inquiry directly via your email app.",
-        mailtoUrl: buildContactMailtoUrl(formData)
       });
     } finally {
       setIsSubmitting(false);

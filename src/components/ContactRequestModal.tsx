@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { X, Send, CheckCircle2, ShieldCheck, Mail, Phone, User, MessageSquare } from "lucide-react";
-import { COMPANY_DETAILS, buildContactMailtoUrl } from "../data/companyData";
+import { COMPANY_DETAILS, submitContactInquiry } from "../data/companyData";
 
 interface ContactRequestModalProps {
   isOpen: boolean;
@@ -36,29 +36,15 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
     setErrorMsg(null);
     setMailtoUrl(null);
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData)
-      });
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (res.status >= 500 || res.status === 404) {
-          setErrorMsg("Direct server sending is currently unavailable. Click below to send your inquiry directly via your email app.");
-          setMailtoUrl(buildContactMailtoUrl(formData));
-          return;
-        }
-        setErrorMsg(data.error || "Unable to submit your request right now. Please try again shortly.");
+      const result = await submitContactInquiry(formData);
+      if (!result.ok) {
+        setErrorMsg(result.message);
+        setMailtoUrl(result.mailtoUrl || null);
         return;
       }
 
-      setRefId(data.referenceId || "");
+      setRefId(result.referenceId);
       setSubmitted(true);
-    } catch (err) {
-      console.error("Submission error:", err);
-      setErrorMsg("Direct server sending is currently unavailable. Click below to send your inquiry directly via your email app.");
-      setMailtoUrl(buildContactMailtoUrl(formData));
     } finally {
       setIsSubmitting(false);
     }
