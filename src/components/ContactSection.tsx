@@ -23,6 +23,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setFormStatus(null);
 
     try {
       const response = await fetch("/api/contact", {

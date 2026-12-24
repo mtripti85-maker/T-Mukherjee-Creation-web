@@ -57,6 +57,7 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
 
   const handleResetAndClose = () => {
     setSubmitted(false);
+    setErrorMsg(null);
     setFormData({
       name: "",
       phone: "",

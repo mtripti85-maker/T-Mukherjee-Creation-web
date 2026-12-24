@@ -26,24 +26,67 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+function stripSurroundingQuotes(val: string): string {
+  return val.trim().replace(/^["']|["']$/g, "").trim();
+}
+
+function stripKeyPrefix(val: string, keyName: string): string {
+  const cleaned = stripSurroundingQuotes(val);
+  const prefixRegex = new RegExp(`^${keyName}\\s*=\\s*`, "i");
+  return stripSurroundingQuotes(cleaned.replace(prefixRegex, ""));
+}
+
+function normalizeEmailValue(val: string, keyName: string): string {
+  let cleaned = stripKeyPrefix(val, keyName);
+  // Handle accidental mailto: prefix or "Display Name <user@example.com>" format
+  cleaned = cleaned.replace(/^mailto:\s*/i, "").trim();
+  const angleMatch = cleaned.match(/<([^<>]+)>/);
+  if (angleMatch) {
+    cleaned = angleMatch[1].trim();
+  }
+  return cleaned.trim();
+}
+
+function normalizeHostValue(val: string): string {
+  let cleaned = stripKeyPrefix(val, "SMTP_HOST");
+  cleaned = cleaned.replace(/^https?:\/\//i, "").split("/")[0].trim();
+  return cleaned;
+}
+
 function getMailTransporter() {
-  const smtpUser = process.env.SMTP_USER?.trim();
-  const smtpPass = process.env.SMTP_PASS?.trim();
+  const rawUser = process.env.SMTP_USER;
+  const rawPass = process.env.SMTP_PASS;
+  const smtpUser = rawUser ? normalizeEmailValue(rawUser, "SMTP_USER") : "";
+  // Google App Passwords are often copied with spaces ("abcd efgh ijkl mnop")
+  const smtpPass = rawPass ? stripKeyPrefix(rawPass, "SMTP_PASS").replace(/\s+/g, "") : "";
   if (!smtpUser || !smtpPass) return null;
 
-  const smtpHost = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
-  const parsedPort = Number.parseInt(process.env.SMTP_PORT || "465", 10);
+  if (!EMAIL_REGEX.test(smtpUser)) {
+    return { invalidConfig: true as const };
+  }
+
+  const rawHost = process.env.SMTP_HOST ? normalizeHostValue(process.env.SMTP_HOST) : "";
+  const smtpHost = rawHost || "smtp.gmail.com";
+  const rawPort = process.env.SMTP_PORT ? stripKeyPrefix(process.env.SMTP_PORT, "SMTP_PORT") : "465";
+  const parsedPort = Number.parseInt(rawPort, 10);
   const smtpPort = Number.isFinite(parsedPort) && parsedPort > 0 && parsedPort <= 65535 ? parsedPort : 465;
 
-  return nodemailer.createTransport({
-    host: smtpHost,
-    port: smtpPort,
-    secure: smtpPort === 465,
-    auth: {
-      user: smtpUser,
-      pass: smtpPass,
-    },
-  });
+  return {
+    invalidConfig: false as const,
+    senderAddress: smtpUser,
+    transporter: nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 10000,
+    }),
+  };
 }
 
 // --- Lightweight In-Memory Per-IP Rate Limiter ---
@@ -245,18 +288,27 @@ Output MUST be valid JSON only.`;
 
     const referenceId = "TMC-" + crypto.randomBytes(4).toString("hex").toUpperCase();
     // Server-side destination inbox (never sent to client bundles or HTTP responses)
-    const configuredRecipient = process.env.CONTACT_RECIPIENT_EMAIL?.trim();
+    const configuredRecipient = process.env.CONTACT_RECIPIENT_EMAIL
+      ? normalizeEmailValue(process.env.CONTACT_RECIPIENT_EMAIL, "CONTACT_RECIPIENT_EMAIL")
+      : "";
     const recipientEmail =
       configuredRecipient && EMAIL_REGEX.test(configuredRecipient)
         ? configuredRecipient
         : "tmukherjeecreation@gmail.com";
 
-    const transporter = getMailTransporter();
+    const mailConfig = getMailTransporter();
     let emailDelivered = false;
 
-    if (transporter) {
+    if (mailConfig?.invalidConfig) {
+      console.error("[CONTACT_INQUIRY] Email delivery failed: SMTP_USER is not a valid email address.");
+      return res.status(502).json({
+        error: "Unable to deliver your inquiry right now. Please try again later.",
+      });
+    }
+
+    if (mailConfig && !mailConfig.invalidConfig) {
       try {
-        const senderAddress = process.env.SMTP_USER!.trim();
+        const { senderAddress, transporter } = mailConfig;
         const safeTextLines = [
           `Reference ID: ${referenceId}`,
           `Name: ${name}`,
@@ -293,10 +345,15 @@ Output MUST be valid JSON only.`;
         });
         emailDelivered = true;
       } catch (err: unknown) {
-        const errMsg = err instanceof Error ? err.message : "Unknown mail error";
-        console.error("[CONTACT_INQUIRY] Email delivery failed:", errMsg);
+        const mailErr = err as { code?: string; responseCode?: number; command?: string; message?: string };
+        console.error("[CONTACT_INQUIRY] Email delivery failed:", {
+          code: mailErr?.code || "UNKNOWN",
+          responseCode: mailErr?.responseCode ?? null,
+          command: mailErr?.command || null,
+        });
+
         return res.status(502).json({
-          error: "We could not deliver your inquiry right now. Please try again shortly.",
+          error: "Unable to deliver your inquiry right now. Please try again later.",
         });
       }
     }
