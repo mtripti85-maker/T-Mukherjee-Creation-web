@@ -7,9 +7,8 @@ export const COMPANY_DETAILS = {
   foundedDate: "July 2026",
   location: "Kolkata, West Bengal – 700033",
   addressFull: "Kolkata, West Bengal – 700033, India",
-  destinationEmail: "mtripti85@gmail.com",
   aboutSummary: `Welcome to T Mukherjee Creation, specializing in innovative educational technology, AI spoken English tutors, and digital publishing services in Kolkata, West Bengal.`,
-  aboutFull: `T Mukherjee Creation is dedicated to democratizing English language education across India through cutting-edge AI-powered solutions and accessible digital learning content. Our mission is to bridge native Indian languages with fluent global English communication through personalized, interactive AI spoken tutors like English Coach BANI AI.`,
+  aboutFull: `T Mukherjee Creation is dedicated to democratizing English language education across India through cutting-edge AI-powered solutions and accessible digital learning content. Our mission is to bridge native Indian languages with fluent global English communication through personalized, interactive AI spoken tutors like SPENA AI : English Learning coach.`,
 };
 
 export const MSME_CREDENTIALS: MSMEInfo = {
@@ -31,15 +30,15 @@ export const SERVICES_LIST: ServiceItem[] = [
     id: "ai-english-apps",
     title: "AI Powered English Learning Apps",
     shortDesc: "Develop intelligent spoken English applications powered by AI that help Indian learners improve fluency, pronunciation, grammar, and conversational confidence.",
-    fullDesc: "Our flagship AI tutor, English Coach BANI AI, offers real-time spoken conversation simulation, instant voice pronunciation evaluation, and personalized daily fluency goals tuned specifically for Indian accent patterns and native language speakers.",
+    fullDesc: "Our flagship AI tutor, SPENA AI : English Learning coach, offers real-time spoken conversation simulation, instant voice pronunciation evaluation, and personalized daily fluency goals tuned specifically for Indian accent patterns and native language speakers.",
     iconName: "Sparkles",
     badge: "Flagship Innovation",
-    highlightApp: "English Coach BANI AI",
+    highlightApp: "SPENA AI : English Learning coach",
     features: [
       "Real-time instant spoken conversation simulation",
       "AI pronunciation advice & fluency scoring",
       "Gentle live grammar feedback & alternative phrasing",
-      "41+ Real-life practice scenarios (Job interviews, Office chat, Daily life)",
+      "42+ Real-life practice scenarios (Job interviews, Office chat, Daily life)",
       "Zero latency Turbo Engine response technology"
     ]
   },
@@ -218,15 +217,15 @@ export const BANI_FEATURED_SCENARIOS: BaniScenario[] = [
 export const EBOOKS_CATALOG: EbookItem[] = [
   {
     id: "eb1",
-    title: "Master Spoken English with English Coach BANI AI",
+    title: "Master Spoken English with SPENA AI : English Learning coach",
     subtitle: "A Complete Guide for Indian Learners from Beginner to Fluent Speaker",
     author: "T Mukherjee Creation Editorial Team",
     category: "Spoken English & AI Tutors",
     pages: 184,
     format: "PDF & Interactive EPUB",
-    description: "Discover practical strategies to overcome speech hesitation, master syllable stress, and leverage AI tutors like BANI for fast conversational fluency.",
+    description: "Discover practical strategies to overcome speech hesitation, master syllable stress, and leverage AI tutors like SPENA AI : English Learning coach for fast conversational fluency.",
     coverGradient: "from-pink-600 via-purple-600 to-indigo-700",
-    previewExcerpt: "Chapter 1: The Psychology of Speaking Confidence. Most Indian learners hesitate not because they lack vocabulary, but because they fear grammatical mistakes. BANI AI breaks this barrier...",
+    previewExcerpt: "Chapter 1: The Psychology of Speaking Confidence. Most Indian learners hesitate not because they lack vocabulary, but because they fear grammatical mistakes. SPENA AI breaks this barrier...",
     rating: 4.9
   },
   {
@@ -259,8 +258,8 @@ export const EBOOKS_CATALOG: EbookItem[] = [
 
 export const FAQS_LIST = [
   {
-    question: "What makes English Coach BANI AI different from traditional English coaching?",
-    answer: "English Coach BANI AI is an AI-powered spoken tutor available 24/7. It provides zero-latency voice interaction, real-time grammar polish, accent-neutral pronunciation advice, and a specialized Language Bridge for Bengali, Hindi, Tamil, and Telugu speakers."
+    question: "What makes SPENA AI : English Learning coach different from traditional English coaching?",
+    answer: "SPENA AI : English Learning coach is an AI-powered spoken tutor available 24/7. It provides zero-latency voice interaction, real-time grammar polish, accent-neutral pronunciation advice, and a specialized Language Bridge for Bengali, Hindi, Tamil, and Telugu speakers."
   },
   {
     question: "Where is T Mukherjee Creation located?",

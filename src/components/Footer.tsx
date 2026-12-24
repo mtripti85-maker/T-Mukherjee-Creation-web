@@ -62,7 +62,7 @@ export const Footer: React.FC<FooterProps> = ({
             <ul className="space-y-2 font-medium">
               <li>
                 <button onClick={onOpenBaniDemo} className="hover:text-emerald-800 transition-colors text-left flex items-center gap-1 font-bold text-violet-800">
-                  <Sparkles className="w-3 h-3 text-emerald-700" /> English Coach BANI AI
+                  <Sparkles className="w-3 h-3 text-emerald-700 shrink-0" /> SPENA AI : English Learning coach
                 </button>
               </li>
               <li><a href="#services" className="hover:text-emerald-800 transition-colors">AI Spoken English Apps</a></li>

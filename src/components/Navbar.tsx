@@ -24,7 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { name: "Home", href: "#home" },
     { name: "About Us", href: "#about" },
     { name: "Services", href: "#services" },
-    { name: "English Coach BANI AI", href: "#bani-flagship", highlight: true },
+    { name: "SPENA AI : English Learning coach", href: "#bani-flagship", highlight: true },
     { name: "Why Choose Us", href: "#why-us" },
     { name: "Digital Publishing", href: "#publishing" },
     { name: "Contact", href: "#contact" },
@@ -72,28 +72,28 @@ export const Navbar: React.FC<NavbarProps> = ({
         </a>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-5 text-sm font-semibold">
+        <nav className="hidden lg:flex items-center gap-3 xl:gap-5 text-xs xl:text-sm font-semibold">
           {navLinks.map((link) => (
             <a
               key={link.name}
               href={link.href}
-              className={`transition-colors py-1 ${
+              className={`transition-colors py-1 whitespace-nowrap ${
                 link.highlight
-                  ? "text-violet-700 font-bold hover:text-violet-900 flex items-center gap-1 bg-violet-50 px-3 py-1 rounded-full border border-violet-200 shadow-sm"
+                  ? "text-violet-700 font-bold hover:text-violet-900 flex items-center gap-1 bg-violet-50 px-2.5 xl:px-3 py-1 rounded-full border border-violet-200 shadow-sm"
                   : "text-slate-700 hover:text-emerald-700"
               }`}
             >
-              {link.highlight && <Sparkles className="w-3.5 h-3.5 text-violet-600" />}
+              {link.highlight && <Sparkles className="w-3.5 h-3.5 text-violet-600 shrink-0" />}
               {link.name}
             </a>
           ))}
         </nav>
 
         {/* Action Buttons */}
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="hidden sm:flex items-center gap-2 xl:gap-3 shrink-0">
           <button
             onClick={onOpenContactModal}
-            className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-sm"
+            className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-sm whitespace-nowrap"
           >
             <PhoneCall className="w-3.5 h-3.5 text-emerald-700" />
             <span>Seek Contact Details</span>
@@ -101,10 +101,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={onOpenBaniDemo}
-            className="bg-gradient-to-r from-emerald-700 via-teal-700 to-violet-800 hover:from-emerald-800 hover:to-violet-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
+            className="bg-gradient-to-r from-emerald-700 via-teal-700 to-violet-800 hover:from-emerald-800 hover:to-violet-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-md flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 whitespace-nowrap"
           >
-            <Sparkles className="w-4 h-4 text-amber-300" />
-            <span>Try English Coach BANI AI</span>
+            <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
+            <span>Try SPENA AI</span>
           </button>
         </div>
 
@@ -154,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               className="w-full bg-gradient-to-r from-emerald-700 to-violet-800 hover:from-emerald-800 hover:to-violet-900 text-white font-bold py-2.5 rounded-xl shadow flex items-center justify-center gap-2 text-sm"
             >
-              <Sparkles className="w-4 h-4 text-amber-300" /> Try English Coach BANI AI
+              <Sparkles className="w-4 h-4 text-amber-300" /> Try SPENA AI : English Learning coach
             </button>
           </div>
         </div>

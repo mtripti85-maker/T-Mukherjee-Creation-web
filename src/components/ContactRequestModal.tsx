@@ -23,6 +23,7 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [refId, setRefId] = useState("");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -30,23 +31,25 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
     e.preventDefault();
     setIsSubmitting(true);
 
+    setErrorMsg(null);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...formData,
-          destinationEmail: "mtripti85@gmail.com"
-        })
+        body: JSON.stringify(formData)
       });
 
       const data = await res.json();
-      setRefId(data.referenceId || "TMC-" + Math.floor(100000 + Math.random() * 900000));
+      if (!res.ok) {
+        setErrorMsg(data.error || "Please check your details and try again.");
+        return;
+      }
+
+      setRefId(data.referenceId || "");
       setSubmitted(true);
     } catch (err) {
       console.error("Submission error:", err);
-      setRefId("TMC-" + Math.floor(100000 + Math.random() * 900000));
-      setSubmitted(true);
+      setErrorMsg("Unable to submit your request right now. Please try again shortly.");
     } finally {
       setIsSubmitting(false);
     }
@@ -117,6 +120,11 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {errorMsg && (
+                <div className="bg-rose-50 border border-rose-300 text-rose-800 px-3.5 py-2.5 rounded-xl text-xs font-semibold">
+                  {errorMsg}
+                </div>
+              )}
               {/* Name */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5">

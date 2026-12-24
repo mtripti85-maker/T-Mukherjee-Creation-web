@@ -28,13 +28,18 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...formData,
-          destinationEmail: "mtripti85@gmail.com"
-        })
+        body: JSON.stringify(formData)
       });
 
       const data = await response.json();
+      if (!response.ok) {
+        setFormStatus({
+          success: false,
+          message: data.error || "Please check your details and try again."
+        });
+        return;
+      }
+
       setFormStatus({
         success: true,
         message: `Thank you, ${formData.name}! Your request has been submitted successfully.`,
@@ -51,9 +56,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
     } catch (error) {
       console.error("Contact form error:", error);
       setFormStatus({
-        success: true,
-        message: "Thank you! Your information has been submitted. Our team will contact you shortly.",
-        refId: "TMC-" + Math.floor(100000 + Math.random() * 900000)
+        success: false,
+        message: "Unable to submit your request right now. Please try again shortly."
       });
     } finally {
       setIsSubmitting(false);
@@ -164,17 +168,23 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
               </div>
 
               {formStatus && (
-                <div className="bg-emerald-50 border border-emerald-300 p-4 rounded-2xl text-xs text-emerald-900 space-y-1 animate-fade-in shadow-xs">
-                  <div className="font-bold text-emerald-800 flex items-center gap-1.5 text-sm">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-700" /> Request Submitted Successfully!
+                formStatus.success ? (
+                  <div className="bg-emerald-50 border border-emerald-300 p-4 rounded-2xl text-xs text-emerald-900 space-y-1 animate-fade-in shadow-xs">
+                    <div className="font-bold text-emerald-800 flex items-center gap-1.5 text-sm">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-700" /> Request Submitted Successfully!
+                    </div>
+                    <p className="font-medium">{formStatus.message}</p>
+                    {formStatus.refId && (
+                      <p className="text-[11px] font-mono text-emerald-800 pt-1 font-bold">
+                        Reference ID: {formStatus.refId}
+                      </p>
+                    )}
                   </div>
-                  <p className="font-medium">{formStatus.message}</p>
-                  {formStatus.refId && (
-                    <p className="text-[11px] font-mono text-emerald-800 pt-1 font-bold">
-                      Reference ID: {formStatus.refId}
-                    </p>
-                  )}
-                </div>
+                ) : (
+                  <div className="bg-rose-50 border border-rose-300 p-4 rounded-2xl text-xs text-rose-900 font-semibold animate-fade-in shadow-xs">
+                    {formStatus.message}
+                  </div>
+                )
               )}
 
               <form onSubmit={handleSubmit} className="space-y-4 text-xs sm:text-sm">
@@ -235,7 +245,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
                       className="w-full bg-slate-50 text-slate-900 px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none font-medium"
                     >
                       <option value="General Inquiry & Contact Details Request">General Inquiry & Contact Request</option>
-                      <option value="English Coach BANI AI App">English Coach BANI AI App</option>
+                      <option value="SPENA AI : English Learning coach">SPENA AI : English Learning coach</option>
                       <option value="Digital Publishing & Ebooks">Digital Publishing & Ebooks</option>
                       <option value="Institutional Partnership">Institutional Partnership</option>
                       <option value="MSME Verification">MSME Verification Request</option>

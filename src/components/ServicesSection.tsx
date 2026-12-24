@@ -110,7 +110,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenBaniDemo
                 </div>
 
                 {/* Card Action */}
-                <div className="pt-6 mt-6 border-t border-slate-200 flex items-center justify-between">
+                <div className="pt-6 mt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
                   <button
                     onClick={() => setSelectedService(service)}
                     className="text-xs font-bold text-slate-700 hover:text-emerald-700 flex items-center gap-1.5 transition-colors"
@@ -124,7 +124,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenBaniDemo
                       onClick={onOpenBaniDemo}
                       className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-1.5"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Launch BANI AI
+                      <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" /> Launch SPENA AI : English Learning coach
                     </button>
                   )}
                 </div>
