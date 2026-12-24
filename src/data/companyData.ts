@@ -7,9 +7,36 @@ export const COMPANY_DETAILS = {
   foundedDate: "July 2026",
   location: "Kolkata, West Bengal – 700033",
   addressFull: "Kolkata, West Bengal – 700033, India",
+  destinationEmail: "tmukherjeecreation@gmail.com",
   aboutSummary: `Welcome to T Mukherjee Creation, specializing in innovative educational technology, AI spoken English tutors, and digital publishing services in Kolkata, West Bengal.`,
   aboutFull: `T Mukherjee Creation is dedicated to democratizing English language education across India through cutting-edge AI-powered solutions and accessible digital learning content. Our mission is to bridge native Indian languages with fluent global English communication through personalized, interactive AI spoken tutors like SPENA AI : English Learning coach.`,
 };
+
+export function buildContactMailtoUrl(payload: {
+  name: string;
+  phone: string;
+  email: string;
+  subject?: string;
+  organization?: string;
+  message?: string;
+}): string {
+  const cleanSubject = (payload.subject || "Website Inquiry").replace(/[\r\n]+/g, " ").trim().slice(0, 150);
+  const bodyLines = [
+    `Name: ${payload.name.trim()}`,
+    `Phone: ${payload.phone.trim()}`,
+    `Email: ${payload.email.trim()}`,
+    payload.organization?.trim() ? `Organization: ${payload.organization.trim()}` : "",
+    "",
+    "Message:",
+    payload.message?.trim() || "(No additional message provided)",
+  ].filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""));
+
+  const params = new URLSearchParams({
+    subject: `[Website Inquiry] ${cleanSubject}`,
+    body: bodyLines.join("\n"),
+  });
+  return `mailto:${COMPANY_DETAILS.destinationEmail}?${params.toString().replace(/\+/g, "%20")}`;
+}
 
 export const MSME_CREDENTIALS: MSMEInfo = {
   companyName: "T Mukherjee Creation",

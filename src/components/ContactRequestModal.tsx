@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { X, Send, CheckCircle2, ShieldCheck, Mail, Phone, User, MessageSquare } from "lucide-react";
+import { COMPANY_DETAILS, buildContactMailtoUrl } from "../data/companyData";
 
 interface ContactRequestModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
   const [submitted, setSubmitted] = useState(false);
   const [refId, setRefId] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [mailtoUrl, setMailtoUrl] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -32,6 +34,7 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
     setIsSubmitting(true);
 
     setErrorMsg(null);
+    setMailtoUrl(null);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -41,6 +44,11 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (res.status >= 500 || res.status === 404) {
+          setErrorMsg("Direct server sending is currently unavailable. Click below to send your inquiry directly via your email app.");
+          setMailtoUrl(buildContactMailtoUrl(formData));
+          return;
+        }
         setErrorMsg(data.error || "Unable to submit your request right now. Please try again shortly.");
         return;
       }
@@ -49,7 +57,8 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
       setSubmitted(true);
     } catch (err) {
       console.error("Submission error:", err);
-      setErrorMsg("Unable to submit your request right now. Please try again shortly.");
+      setErrorMsg("Direct server sending is currently unavailable. Click below to send your inquiry directly via your email app.");
+      setMailtoUrl(buildContactMailtoUrl(formData));
     } finally {
       setIsSubmitting(false);
     }
@@ -58,6 +67,7 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
   const handleResetAndClose = () => {
     setSubmitted(false);
     setErrorMsg(null);
+    setMailtoUrl(null);
     setFormData({
       name: "",
       phone: "",
@@ -122,8 +132,17 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {errorMsg && (
-                <div className="bg-rose-50 border border-rose-300 text-rose-800 px-3.5 py-2.5 rounded-xl text-xs font-semibold">
-                  {errorMsg}
+                <div className="bg-amber-50 border border-amber-300 text-amber-950 px-3.5 py-3 rounded-xl text-xs space-y-2.5">
+                  <p className="font-semibold">{errorMsg}</p>
+                  {mailtoUrl && (
+                    <a
+                      href={mailtoUrl}
+                      className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-2 rounded-lg shadow transition-colors"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Send via Email App ({COMPANY_DETAILS.destinationEmail})</span>
+                    </a>
+                  )}
                 </div>
               )}
               {/* Name */}

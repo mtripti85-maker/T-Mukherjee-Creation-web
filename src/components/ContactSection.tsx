@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { COMPANY_DETAILS, FAQS_LIST } from "../data/companyData";
+import { COMPANY_DETAILS, FAQS_LIST, buildContactMailtoUrl } from "../data/companyData";
 import { MapPin, Mail, Phone, Send, CheckCircle2, Building, MessageSquare, ChevronDown, ChevronUp, ShieldCheck, Lock, User, PhoneCall } from "lucide-react";
 
 interface ContactSectionProps {
@@ -16,7 +16,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
     message: ""
   });
 
-  const [formStatus, setFormStatus] = useState<{ success?: boolean; message?: string; refId?: string } | null>(null);
+  const [formStatus, setFormStatus] = useState<{ success?: boolean; message?: string; refId?: string; mailtoUrl?: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
@@ -34,9 +34,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
 
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
+        if (response.status >= 500 || response.status === 404) {
+          setFormStatus({
+            success: false,
+            message: "Direct server sending is currently unavailable. Click below to send your completed inquiry directly via your email app.",
+            mailtoUrl: buildContactMailtoUrl(formData)
+          });
+          return;
+        }
         setFormStatus({
           success: false,
-          message: data.error || "Unable to submit your request right now. Please try again shortly."
+          message: data.error || "Please check your details and try again."
         });
         return;
       }
@@ -58,7 +66,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
       console.error("Contact form error:", error);
       setFormStatus({
         success: false,
-        message: "Unable to submit your request right now. Please try again shortly."
+        message: "Direct server sending is currently unavailable. Click below to send your completed inquiry directly via your email app.",
+        mailtoUrl: buildContactMailtoUrl(formData)
       });
     } finally {
       setIsSubmitting(false);
@@ -107,6 +116,23 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
                     <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500">Business Address</h4>
                     <p className="text-slate-900 font-bold mt-0.5">{COMPANY_DETAILS.location}</p>
                     <p className="text-xs text-slate-500">Registered MSME Micro Enterprise</p>
+                  </div>
+                </div>
+
+                {/* Direct Email */}
+                <div className="flex items-start gap-3.5">
+                  <div className="p-2.5 bg-violet-100 rounded-xl text-violet-800 border border-violet-300 shrink-0">
+                    <Mail className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500">Direct Email</h4>
+                    <a
+                      href={`mailto:${COMPANY_DETAILS.destinationEmail}`}
+                      className="text-slate-900 hover:text-emerald-700 font-bold mt-0.5 block break-all transition-colors"
+                    >
+                      {COMPANY_DETAILS.destinationEmail}
+                    </a>
+                    <p className="text-xs text-slate-500">Send queries directly anytime</p>
                   </div>
                 </div>
 
@@ -182,8 +208,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
                     )}
                   </div>
                 ) : (
-                  <div className="bg-rose-50 border border-rose-300 p-4 rounded-2xl text-xs text-rose-900 font-semibold animate-fade-in shadow-xs">
-                    {formStatus.message}
+                  <div className="bg-amber-50 border border-amber-300 p-4 rounded-2xl text-xs text-amber-950 space-y-3 animate-fade-in shadow-xs">
+                    <p className="font-semibold">{formStatus.message}</p>
+                    {formStatus.mailtoUrl && (
+                      <a
+                        href={formStatus.mailtoUrl}
+                        className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2.5 rounded-xl shadow transition-colors"
+                      >
+                        <Mail className="w-4 h-4" />
+                        <span>Send via Email App ({COMPANY_DETAILS.destinationEmail})</span>
+                      </a>
+                    )}
                   </div>
                 )
               )}
