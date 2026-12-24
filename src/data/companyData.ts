@@ -62,61 +62,112 @@ function createReferenceId(): string {
   return `TMC-${hex}`;
 }
 
+const SERVER_UNAVAILABLE_KEY = "tmc_contact_api_unavailable_until";
+const SERVER_UNAVAILABLE_TTL_MS = 10 * 60_000;
+let serverContactUnavailable = false;
+
+function isServerApiTemporarilySkipped(): boolean {
+  if (serverContactUnavailable) return true;
+  try {
+    const raw = sessionStorage.getItem(SERVER_UNAVAILABLE_KEY);
+    if (raw && Number(raw) > Date.now()) {
+      serverContactUnavailable = true;
+      return true;
+    }
+  } catch {
+    // Ignore storage errors (private browsing, etc.)
+  }
+  return false;
+}
+
+function markServerApiTemporarilySkipped() {
+  serverContactUnavailable = true;
+  try {
+    sessionStorage.setItem(SERVER_UNAVAILABLE_KEY, String(Date.now() + SERVER_UNAVAILABLE_TTL_MS));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function submitContactInquiry(payload: ContactSubmissionPayload): Promise<ContactSubmissionResult> {
   const cleanSubject = (payload.subject || "Website Inquiry").replace(/[\r\n]+/g, " ").trim().slice(0, 150);
 
-  // 1. Primary path: server-side SMTP route (works in AI Studio and on Vercel when SMTP env vars are set)
-  try {
-    const response = await fetch("/api/contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+  // 1. Primary path: server-side SMTP route (skip repeat probes for 10 min if unconfigured)
+  if (!isServerApiTemporarilySkipped()) {
+    try {
+      const response = await fetchWithTimeout(
+        "/api/contact",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+        5000
+      );
 
-    const data = await response.json().catch(() => ({}));
-    if (response.ok) {
-      return {
-        ok: true,
-        referenceId: data.referenceId || createReferenceId(),
-        confirmationEmailSent: Boolean(data.confirmationEmailSent),
-      };
-    }
+      const data = await response.json().catch(() => ({}));
+      if (response.ok) {
+        return {
+          ok: true,
+          referenceId: data.referenceId || createReferenceId(),
+          confirmationEmailSent: Boolean(data.confirmationEmailSent),
+        };
+      }
 
-    // Preserve validation and rate-limit responses instead of bypassing them
-    if (response.status >= 400 && response.status < 500 && response.status !== 404) {
-      return {
-        ok: false,
-        message: data.error || "Please check your details and try again.",
-      };
+      // Preserve validation and rate-limit responses instead of bypassing them
+      if (response.status >= 400 && response.status < 500 && response.status !== 404) {
+        return {
+          ok: false,
+          message: data.error || "Please check your details and try again.",
+        };
+      }
+
+      if (response.status === 404 || response.status === 503) {
+        markServerApiTemporarilySkipped();
+      }
+    } catch (err) {
+      console.warn("Primary /api/contact unavailable, trying direct delivery:", err);
     }
-  } catch (err) {
-    console.warn("Primary /api/contact unavailable, trying direct delivery:", err);
   }
 
   // 2. Direct zero-secret fallback for static/Vercel deployments without SMTP env vars
   const fallbackRefId = createReferenceId();
   try {
-    const fsResponse = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(COMPANY_DETAILS.destinationEmail)}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
+    const fsResponse = await fetchWithTimeout(
+      `https://formsubmit.co/ajax/${COMPANY_DETAILS.destinationEmail}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          _subject: `[Website Inquiry ${fallbackRefId}] ${cleanSubject}`,
+          _replyto: payload.email.trim(),
+          _template: "table",
+          _captcha: "false",
+          _honey: "",
+          "Reference ID": fallbackRefId,
+          Name: payload.name.trim(),
+          Phone: payload.phone.trim(),
+          Email: payload.email.trim(),
+          ...(payload.organization?.trim() ? { Organization: payload.organization.trim() } : {}),
+          Subject: cleanSubject,
+          Message: payload.message?.trim() || "(No additional message provided)",
+        }),
       },
-      body: JSON.stringify({
-        _subject: `[Website Inquiry ${fallbackRefId}] ${cleanSubject}`,
-        _replyto: payload.email.trim(),
-        _template: "table",
-        _captcha: "false",
-        _honey: "",
-        "Reference ID": fallbackRefId,
-        Name: payload.name.trim(),
-        Phone: payload.phone.trim(),
-        Email: payload.email.trim(),
-        ...(payload.organization?.trim() ? { Organization: payload.organization.trim() } : {}),
-        Subject: cleanSubject,
-        Message: payload.message?.trim() || "(No additional message provided)",
-      }),
-    });
+      25000
+    );
 
     const fsData = await fsResponse.json().catch(() => ({}));
     const isSuccess = fsResponse.ok && (fsData.success === true || fsData.success === "true");

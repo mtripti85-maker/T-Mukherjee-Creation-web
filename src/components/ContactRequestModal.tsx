@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { X, Send, CheckCircle2, ShieldCheck, Mail, Phone, User, MessageSquare } from "lucide-react";
-import { COMPANY_DETAILS, submitContactInquiry } from "../data/companyData";
+import { X, Send, CheckCircle2, ShieldCheck, Mail, Phone, User, MessageSquare, Loader2 } from "lucide-react";
+import { submitContactInquiry } from "../data/companyData";
 
 interface ContactRequestModalProps {
   isOpen: boolean;
@@ -134,7 +134,7 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
                       className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-2 rounded-lg shadow transition-colors"
                     >
                       <Mail className="w-3.5 h-3.5" />
-                      <span>Send via Email App ({COMPANY_DETAILS.destinationEmail})</span>
+                      <span>Send via Email App</span>
                     </a>
                   )}
                 </div>
@@ -203,10 +203,10 @@ export const ContactRequestModal: React.FC<ContactRequestModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-violet-700 hover:from-emerald-700 hover:to-violet-800 text-white font-bold py-3 px-6 rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs sm:text-sm transition-all"
+                  className="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-violet-700 hover:from-emerald-700 hover:to-violet-800 disabled:opacity-75 disabled:cursor-not-allowed text-white font-bold py-3 px-6 rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs sm:text-sm transition-all"
                 >
-                  <Send className="w-4 h-4" />
-                  <span>{isSubmitting ? "Submitting Request..." : "Submit Information"}</span>
+                  {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                  <span>{isSubmitting ? "Sending..." : "Submit Information"}</span>
                 </button>
               </div>
             </form>

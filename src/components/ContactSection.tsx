@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { COMPANY_DETAILS, FAQS_LIST, submitContactInquiry } from "../data/companyData";
-import { MapPin, Mail, Phone, Send, CheckCircle2, Building, MessageSquare, ChevronDown, ChevronUp, ShieldCheck, Lock, User, PhoneCall } from "lucide-react";
+import { MapPin, Mail, Phone, Send, CheckCircle2, Building, MessageSquare, ChevronDown, ChevronUp, ShieldCheck, Lock, User, PhoneCall, Loader2 } from "lucide-react";
 
 interface ContactSectionProps {
   onOpenContactModal: () => void;
@@ -119,23 +119,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
                   </div>
                 </div>
 
-                {/* Direct Email */}
-                <div className="flex items-start gap-3.5">
-                  <div className="p-2.5 bg-violet-100 rounded-xl text-violet-800 border border-violet-300 shrink-0">
-                    <Mail className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500">Direct Email</h4>
-                    <a
-                      href={`mailto:${COMPANY_DETAILS.destinationEmail}`}
-                      className="text-slate-900 hover:text-emerald-700 font-bold mt-0.5 block break-all transition-colors"
-                    >
-                      {COMPANY_DETAILS.destinationEmail}
-                    </a>
-                    <p className="text-xs text-slate-500">Send queries directly anytime</p>
-                  </div>
-                </div>
-
                 {/* Contact Details Prompt Card */}
                 <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-violet-50 p-4.5 rounded-2xl border-2 border-emerald-200 space-y-3">
                   <div className="flex items-center gap-2 text-emerald-900 font-extrabold text-xs uppercase tracking-wider">
@@ -204,7 +187,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
                         className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2.5 rounded-xl shadow transition-colors"
                       >
                         <Mail className="w-4 h-4" />
-                        <span>Send via Email App ({COMPANY_DETAILS.destinationEmail})</span>
+                        <span>Send via Email App</span>
                       </a>
                     )}
                   </div>
@@ -338,10 +321,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactMod
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-gradient-to-r from-emerald-700 via-teal-700 to-violet-800 hover:from-emerald-800 hover:to-violet-900 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all"
+                  className="w-full bg-gradient-to-r from-emerald-700 via-teal-700 to-violet-800 hover:from-emerald-800 hover:to-violet-900 disabled:opacity-75 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all"
                 >
-                  <Send className="w-4 h-4" />
-                  <span>{isSubmitting ? "Submitting Request..." : "Submit Information"}</span>
+                  {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                  <span>{isSubmitting ? "Sending..." : "Submit Information"}</span>
                 </button>
               </form>
               )}

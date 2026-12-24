@@ -53,6 +53,12 @@ function normalizeHostValue(val: string): string {
   return cleaned;
 }
 
+let cachedMailConfig: {
+  key: string;
+  senderAddress: string;
+  transporter: ReturnType<typeof nodemailer.createTransport>;
+} | null = null;
+
 function getMailTransporter() {
   const rawUser = process.env.SMTP_USER;
   const rawPass = process.env.SMTP_PASS;
@@ -71,21 +77,34 @@ function getMailTransporter() {
   const parsedPort = Number.parseInt(rawPort, 10);
   const smtpPort = Number.isFinite(parsedPort) && parsedPort > 0 && parsedPort <= 65535 ? parsedPort : 465;
 
+  const cacheKey = `${smtpHost}:${smtpPort}:${smtpUser}:${smtpPass.length}`;
+  if (!cachedMailConfig || cachedMailConfig.key !== cacheKey) {
+    cachedMailConfig?.transporter.close();
+    cachedMailConfig = {
+      key: cacheKey,
+      senderAddress: smtpUser,
+      transporter: nodemailer.createTransport({
+        pool: true,
+        maxConnections: 2,
+        maxMessages: 50,
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
+      }),
+    };
+  }
+
   return {
     invalidConfig: false as const,
-    senderAddress: smtpUser,
-    transporter: nodemailer.createTransport({
-      host: smtpHost,
-      port: smtpPort,
-      secure: smtpPort === 465,
-      auth: {
-        user: smtpUser,
-        pass: smtpPass,
-      },
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 10000,
-    }),
+    senderAddress: cachedMailConfig.senderAddress,
+    transporter: cachedMailConfig.transporter,
   };
 }
 
@@ -346,49 +365,49 @@ Output MUST be valid JSON only.`;
         });
         emailDelivered = true;
 
-        // Best-effort confirmation email back to the user (never fail the inquiry if this bounces)
-        try {
-          const confirmText = [
-            `Hello ${name},`,
-            "",
-            "Thank you for contacting T Mukherjee Creation! We have received your inquiry successfully.",
-            `Reference ID: ${referenceId}`,
-            `Subject: ${subject}`,
-            "",
-            "Our representative in Kolkata will review your message and get back to you shortly.",
-            "",
-            "Warm regards,",
-            "T Mukherjee Creation",
-          ].join("\n");
+        // Dispatch confirmation email asynchronously on the persistent server so the user gets an instant response
+        const confirmText = [
+          `Hello ${name},`,
+          "",
+          "Thank you for contacting T Mukherjee Creation! We have received your inquiry successfully.",
+          `Reference ID: ${referenceId}`,
+          `Subject: ${subject}`,
+          "",
+          "Our representative in Kolkata will review your message and get back to you shortly.",
+          "",
+          "Warm regards,",
+          "T Mukherjee Creation",
+        ].join("\n");
 
-          const confirmHtml = `
-            <div style="font-family: Arial, sans-serif; color: #1e293b; line-height: 1.6; max-width: 560px;">
-              <h2 style="margin: 0 0 12px; color: #047857;">Thank You for Reaching Out!</h2>
-              <p>Hello <strong>${escapeHtml(name)}</strong>,</p>
-              <p>We have received your inquiry at <strong>T Mukherjee Creation</strong>. Our representative in Kolkata will review your request and contact you shortly.</p>
-              <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 12px 16px; margin: 16px 0;">
-                <p style="margin: 0;"><strong>Reference ID:</strong> ${escapeHtml(referenceId)}</p>
-                <p style="margin: 4px 0 0;"><strong>Subject:</strong> ${escapeHtml(subject)}</p>
-              </div>
-              <p style="color: #64748b; font-size: 13px; margin-top: 20px;">Warm regards,<br/><strong>T Mukherjee Creation</strong><br/>Kolkata, West Bengal – 700033</p>
+        const confirmHtml = `
+          <div style="font-family: Arial, sans-serif; color: #1e293b; line-height: 1.6; max-width: 560px;">
+            <h2 style="margin: 0 0 12px; color: #047857;">Thank You for Reaching Out!</h2>
+            <p>Hello <strong>${escapeHtml(name)}</strong>,</p>
+            <p>We have received your inquiry at <strong>T Mukherjee Creation</strong>. Our representative in Kolkata will review your request and contact you shortly.</p>
+            <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 12px 16px; margin: 16px 0;">
+              <p style="margin: 0;"><strong>Reference ID:</strong> ${escapeHtml(referenceId)}</p>
+              <p style="margin: 4px 0 0;"><strong>Subject:</strong> ${escapeHtml(subject)}</p>
             </div>
-          `;
+            <p style="color: #64748b; font-size: 13px; margin-top: 20px;">Warm regards,<br/><strong>T Mukherjee Creation</strong><br/>Kolkata, West Bengal – 700033</p>
+          </div>
+        `;
 
-          await transporter.sendMail({
+        confirmationEmailSent = true;
+        void transporter
+          .sendMail({
             from: `"T Mukherjee Creation" <${senderAddress}>`,
             to: email,
             subject: `Confirmation: We received your inquiry (${referenceId})`,
             text: confirmText,
             html: confirmHtml,
+          })
+          .catch((confirmErr: unknown) => {
+            const cErr = confirmErr as { code?: string; responseCode?: number };
+            console.error("[CONTACT_INQUIRY] Confirmation email failed:", {
+              code: cErr?.code || "UNKNOWN",
+              responseCode: cErr?.responseCode ?? null,
+            });
           });
-          confirmationEmailSent = true;
-        } catch (confirmErr: unknown) {
-          const cErr = confirmErr as { code?: string; responseCode?: number };
-          console.error("[CONTACT_INQUIRY] Confirmation email failed:", {
-            code: cErr?.code || "UNKNOWN",
-            responseCode: cErr?.responseCode ?? null,
-          });
-        }
       } catch (err: unknown) {
         const mailErr = err as { code?: string; responseCode?: number; command?: string; message?: string };
         console.error("[CONTACT_INQUIRY] Email delivery failed:", {
